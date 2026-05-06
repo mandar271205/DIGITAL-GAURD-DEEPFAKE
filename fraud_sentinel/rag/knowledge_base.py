@@ -20,12 +20,21 @@ class FraudKnowledgeBase:
 
         os.makedirs(persist_directory, exist_ok=True)
         self.client = chromadb.PersistentClient(path=persist_directory)
-        embedding_fn = embedding_functions.SentenceTransformerEmbeddingFunction(
-            model_name="all-MiniLM-L6-v2"
-        )
+        
+        from backend.utils.nvidia_client import NVIDIAClient
+        nv_client = NVIDIAClient()
+
+        class NVIDIAEmbeddingFunction:
+            def __call__(self, input: list[str]) -> list[list[float]]:
+                # Chroma expects a list of embeddings for a list of texts
+                embeddings = []
+                for text in input:
+                    embeddings.append(nv_client.get_embedding(text))
+                return embeddings
+
         self.collection = self.client.get_or_create_collection(
             name=collection_name,
-            embedding_function=embedding_fn,
+            embedding_function=NVIDIAEmbeddingFunction(),
         )
 
     def add_pattern(

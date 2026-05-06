@@ -3,6 +3,12 @@
 
 ## 📋 What Was Delivered
 
+### AI Core & NVIDIA Integration 🚀 (NEW)
+- **NVIDIA NIM Client**: Unified client for Content Safety, AI Reasoning (Llama 3.1 8B), and high-quality RAG Embeddings.
+- **AI-Driven Guidance**: Dynamic, expert-level explanations for all detected threats generated via Llama 3.1 8B.
+- **Nemoguard Safety**: Integrated enterprise-grade content safety guardrails.
+- **RAG Upgrade**: Switched to NVIDIA Llama Nemotron embeddings for superior pattern matching.
+
 ### Backend ✅ (All Working)
 - **5 Interactive Endpoints** in `app_nova.py`:
   1. `POST /api/v1/analyse/sms` - SMS/WhatsApp fraud detection

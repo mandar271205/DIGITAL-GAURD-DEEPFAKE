@@ -19,7 +19,7 @@ const LiveCallMonitor = () => {
       
       // Initialize WebSocket
       const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const wsUrl = `${protocol}//${window.location.hostname}:8001/api/v1/call/ws`;
+      const wsUrl = `${protocol}//${window.location.hostname}:8010/api/v1/call/ws`;
       ws.current = new WebSocket(wsUrl);
 
       ws.current.onopen = () => {

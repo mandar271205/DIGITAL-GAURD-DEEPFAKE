@@ -6,6 +6,9 @@ from datetime import datetime, timezone
 from typing import Any
 
 from pipeline.risk_engine import clamp, explain_flags
+from backend.utils.nvidia_client import NVIDIAClient
+
+nvidia = NVIDIAClient()
 
 URL_RE = re.compile(r"https?://[^\s)>\"]+", re.IGNORECASE)
 
@@ -69,6 +72,7 @@ def analyze_upi_transaction(payload: dict[str, Any]) -> dict[str, Any]:
         "blocked": score >= 0.85,
         "zone_id": payload.get("zone_id"),
         "guidance_text": upi_guidance(txn_type, flags, amount),
+        "ai_reasoning": nvidia.generate_reasoning(f"UPI {txn_type} transaction of {amount}", "UPI_FRAUD", flags) if score >= 0.4 else None
     }
 
 
@@ -112,6 +116,8 @@ def analyze_digital_message(payload: dict[str, Any]) -> dict[str, Any]:
         "fraud_flags": flags,
         "guidance_text": digital_guidance(fraud_type, flags),
         "zone_id": payload.get("zone_id"),
+        "ai_reasoning": nvidia.generate_reasoning(text, fraud_type, flags) if score >= 0.3 else None,
+        "safety_status": "SAFE" if nvidia.check_content_safety(text) else "UNSAFE"
     }
 
 

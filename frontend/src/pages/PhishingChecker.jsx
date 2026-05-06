@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Shield, Mail, Search, ShieldAlert, CheckCircle, AlertTriangle, FileText, Activity } from "lucide-react";
+import { Shield, Mail, Search, ShieldAlert, ShieldCheck, CheckCircle, AlertTriangle, FileText, Activity } from "lucide-react";
 
 export default function PhishingChecker({ api }) {
   const [text, setText] = useState("");

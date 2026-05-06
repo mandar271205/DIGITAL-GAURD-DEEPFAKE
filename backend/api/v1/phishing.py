@@ -13,7 +13,7 @@ async def analyze_phishing(request: PhishingRequest):
     return result
 
 def _run_phishing(text: str):
-    from backend.main import models
+    from backend.model_store import models
     pipe = models.get("phishing")
     if not pipe:
         return {"error": "Model not loaded"}
@@ -29,10 +29,19 @@ def _run_phishing(text: str):
         "aapka account","band ho jayega","turant"
     ] if w in text_lower]
     
+    is_phishing = (label == "LABEL_1")
+    
+    # Calculate risk level based on label and confidence
+    if is_phishing:
+        risk_level = "CRITICAL" if score > 0.9 else "HIGH" if score > 0.7 else "MEDIUM"
+    else:
+        # If safe but has many suspicious keywords, bump to MEDIUM
+        risk_level = "MEDIUM" if len(triggered) >= 3 else "LOW"
+    
     return {
-        "label": "PHISHING" if label == "LABEL_1" else "SAFE",
+        "label": "PHISHING" if is_phishing else "SAFE",
         "confidence": round(score, 4),
-        "risk_level": "HIGH" if score > 0.8 else "MEDIUM" if score > 0.5 else "LOW",
+        "risk_level": risk_level,
         "triggered_keywords": triggered,
         "recommendation": (
             "Do NOT click any links. Report this email immediately."

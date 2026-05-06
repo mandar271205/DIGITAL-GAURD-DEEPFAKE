@@ -3,8 +3,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 import time
 
-# Global model store — load once, use everywhere
-models = {}
+from backend.model_store import models
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -64,10 +63,10 @@ async def lifespan(app: FastAPI):
     t = time.time()
     try:
         models["siglip_processor"] = AutoProcessor.from_pretrained(
-            "google/siglip-so400m-patch14-384"
+            "google/siglip-base-patch16-224"
         )
         models["siglip_model"] = AutoModel.from_pretrained(
-            "google/siglip-so400m-patch14-384"
+            "google/siglip-base-patch16-224"
         )
         models["siglip_model"].eval()
         print(f"[OK] SigLIP2 Deepfake loaded ({round(time.time()-t, 1)}s)")
@@ -101,7 +100,7 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+    allow_origins=["http://localhost:3010", "http://127.0.0.1:3010", "http://localhost:3000"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -110,6 +109,7 @@ app.add_middleware(
 # Health check
 @app.get("/health")
 async def health():
+    from backend.model_store import models
     loaded = list(models.keys())
     return {
         "status": "running",
@@ -118,7 +118,7 @@ async def health():
     }
 
 # Include all routers
-from backend.api.v1 import phishing, deepfake, upi_sms, qr_scanner, url_scanner, call_ws
+from backend.api.v1 import phishing, deepfake, upi_sms, qr_scanner, url_scanner, call_ws, history, sentinel, health
 from backend.db.sqlite_logger import init_db
 
 try:
@@ -126,12 +126,21 @@ try:
 except:
     pass
 
+app.include_router(health.router, prefix="/api/v1", tags=["Health"])
+app.include_router(sentinel.router, prefix="/api/v1", tags=["Sentinel"])
 app.include_router(phishing.router, prefix="/api/v1/phishing", tags=["Phishing"])
 app.include_router(deepfake.router, prefix="/api/v1/deepfake", tags=["Deepfake"])
 app.include_router(upi_sms.router, prefix="/api/v1/upi", tags=["UPI"])
 app.include_router(qr_scanner.router, prefix="/api/v1/upi", tags=["QR"])
 app.include_router(url_scanner.router, prefix="/api/v1/scan", tags=["URL"])
 app.include_router(call_ws.router, tags=["ShieldCall"])
+app.include_router(history.router, tags=["History"])
+
+# Alias for dashboard stats if frontend expects /api/v1/dashboard/stats
+@app.get("/api/v1/dashboard/stats")
+async def dashboard_stats_alias():
+    from backend.api.v1.history import get_dashboard_stats
+    return get_dashboard_stats()
 
 if __name__ == "__main__":
     import uvicorn

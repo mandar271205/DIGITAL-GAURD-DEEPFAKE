@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 
 // ─── Constants ───────────────────────────────────────────────
-const WS_URL = "ws://localhost:8001/api/v1/call/ws";
+const WS_URL = "ws://localhost:8010/api/v1/call/ws";
 const CHUNK_INTERVAL_MS = 5000; // send audio every 5 seconds
 
 // ─── Helpers ─────────────────────────────────────────────────

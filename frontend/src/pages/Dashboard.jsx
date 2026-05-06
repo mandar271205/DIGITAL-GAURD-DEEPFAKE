@@ -43,7 +43,7 @@ export default function DashboardPage({ api }) {
   }, [api]);
 
   if (loading) return <div className="empty-state" style={{ padding: 60 }}>Initializing ShieldGuard AI Engine...</div>;
-  if (!stats) return <div className="empty-state" style={{ padding: 60, color: "var(--critical)" }}>⚠ Backend offline — start the server on port 8001</div>;
+  if (!stats) return <div className="empty-state" style={{ padding: 60, color: "var(--critical)" }}>⚠ Backend offline — start the server on port 8010</div>;
 
   const totalScans = (stats.sms_total || 0) + (stats.calls_total || 0);
   const threatScore = Math.min(100, ((stats.open_incidents || 0) * 15) + 5);
